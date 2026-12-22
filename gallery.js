@@ -1,4 +1,5 @@
 const carousel = document.querySelector('.carousel');
+const viewer = document.querySelector('.viewer');
 
 if (carousel) {
   const track = carousel.querySelector('.carousel__track');
@@ -6,8 +7,32 @@ if (carousel) {
   const controls = carousel.querySelector('.carousel__controls');
   const [previous, next] = controls.querySelectorAll('[data-slide-step]');
   const position = controls.querySelector('.carousel__position');
+  const toggle = controls.querySelector('.carousel__toggle');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const slideDelay = 4000;
   let activeSlide = -1;
   let scrollTimer;
+  let advanceTimer;
+  let playing;
+
+  // Slide forward past the last photo, then jump back to its identical first frame.
+  const firstFrame = slides[0].cloneNode(true);
+  firstFrame.inert = true;
+  firstFrame.querySelector('a').removeAttribute('data-photo');
+
+  function scheduleAdvance() {
+    clearTimeout(advanceTimer);
+    if (!playing || document.hidden || viewer.open) return;
+    advanceTimer = setTimeout(() => moveSlide(1), slideDelay);
+  }
+
+  function setPlaying(enabled) {
+    playing = enabled;
+    toggle.textContent = playing ? '⏸︎' : '▶︎';
+    toggle.setAttribute('aria-label', playing ? 'Pause slideshow' : 'Play slideshow');
+    position.setAttribute('aria-live', playing ? 'off' : 'polite');
+    scheduleAdvance();
+  }
 
   function setActiveSlide(index) {
     if (activeSlide === index) return;
@@ -17,23 +42,41 @@ if (carousel) {
     activeSlide = index;
     slides.forEach((slide, slideIndex) => { slide.inert = slideIndex !== index; });
     previous.setAttribute('aria-disabled', String(index === 0));
-    next.setAttribute('aria-disabled', String(index === slides.length - 1));
     position.textContent = `${index + 1} of ${slides.length}`;
   }
 
   function syncToScroll() {
     clearTimeout(scrollTimer);
     const index = Math.round(track.scrollLeft / track.clientWidth);
-    if (slides[index]) setActiveSlide(index);
+    if (firstFrame.isConnected && index === slides.length) {
+      track.scrollTo({ left: 0, behavior: 'instant' });
+    } else if (slides[index]) {
+      setActiveSlide(index);
+    }
+    firstFrame.remove();
   }
 
   function moveSlide(step) {
+    if (firstFrame.isConnected || viewer.open) return;
     const index = activeSlide + step;
-    if (!slides[index]) return;
-    setActiveSlide(index);
+    if (index < 0) return;
+    if (index === slides.length) track.append(firstFrame);
+    setActiveSlide(index % slides.length);
     track.scrollTo({ left: index * track.clientWidth });
+    scheduleAdvance();
   }
 
+  toggle.addEventListener('click', () => setPlaying(!playing));
+  reducedMotion.addEventListener('change', () => setPlaying(!reducedMotion.matches));
+  document.addEventListener('visibilitychange', scheduleAdvance);
+  viewer.addEventListener('close', scheduleAdvance);
+  track.addEventListener('focusin', (event) => {
+    if (event.target.matches(':focus-visible')) setPlaying(false);
+  });
+  track.addEventListener('pointerdown', () => clearTimeout(advanceTimer));
+  document.addEventListener('pointerup', scheduleAdvance);
+  document.addEventListener('pointercancel', scheduleAdvance);
+  track.addEventListener('wheel', scheduleAdvance, { passive: true });
   previous.addEventListener('click', () => moveSlide(-1));
   next.addEventListener('click', () => moveSlide(1));
   track.addEventListener('scroll', () => {
@@ -48,11 +91,10 @@ if (carousel) {
     }
   });
 
+  setPlaying(!reducedMotion.matches);
   setActiveSlide(0);
   controls.hidden = false;
 }
-
-const viewer = document.querySelector('.viewer');
 
 if (typeof viewer?.showModal === 'function') {
   const photoLinks = [...document.querySelectorAll('[data-photo]')];
