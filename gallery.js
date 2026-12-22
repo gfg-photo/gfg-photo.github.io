@@ -10,9 +10,11 @@ if (carousel) {
   const toggle = controls.querySelector('.carousel__toggle');
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const slideDelay = 4000;
+  const slideDuration = 1150;
   let activeSlide = -1;
   let scrollTimer;
   let advanceTimer;
+  let animationFrame = null;
   let playing;
 
   // Slide forward past the last photo, then jump back to its identical first frame.
@@ -46,6 +48,7 @@ if (carousel) {
   }
 
   function syncToScroll() {
+    if (animationFrame !== null) return;
     clearTimeout(scrollTimer);
     const index = Math.round(track.scrollLeft / track.clientWidth);
     if (firstFrame.isConnected && index === slides.length) {
@@ -56,13 +59,45 @@ if (carousel) {
     firstFrame.remove();
   }
 
+  function stopAnimation() {
+    if (animationFrame === null) return;
+    cancelAnimationFrame(animationFrame);
+    animationFrame = null;
+    track.classList.remove('is-moving');
+    // A gesture can interrupt the first frame before the browser emits a scroll event.
+    scrollTimer = setTimeout(syncToScroll, 160);
+  }
+
+  function slideTo(index) {
+    clearTimeout(scrollTimer);
+    if (animationFrame !== null) cancelAnimationFrame(animationFrame);
+    const start = track.scrollLeft / track.getBoundingClientRect().width;
+    const startTime = performance.now();
+
+    // Let the easing curve control the motion, then restore snap for touch swipes.
+    track.classList.add('is-moving');
+    function draw(now) {
+      const progress = reducedMotion.matches ? 1 :
+        Math.min(1, Math.max(0, now - startTime) / slideDuration);
+      const eased = (1 - Math.cos(Math.PI * progress)) / 2;
+      track.scrollLeft = (start + (index - start) * eased) * track.getBoundingClientRect().width;
+      if (progress < 1) {
+        animationFrame = requestAnimationFrame(draw);
+      } else {
+        stopAnimation();
+        syncToScroll();
+      }
+    }
+    animationFrame = requestAnimationFrame(draw);
+  }
+
   function moveSlide(step) {
     if (firstFrame.isConnected || viewer.open) return;
     const index = activeSlide + step;
     if (index < 0) return;
     if (index === slides.length) track.append(firstFrame);
     setActiveSlide(index % slides.length);
-    track.scrollTo({ left: index * track.clientWidth });
+    slideTo(index);
     scheduleAdvance();
   }
 
@@ -73,13 +108,20 @@ if (carousel) {
   track.addEventListener('focusin', (event) => {
     if (event.target.matches(':focus-visible')) setPlaying(false);
   });
-  track.addEventListener('pointerdown', () => clearTimeout(advanceTimer));
+  track.addEventListener('pointerdown', () => {
+    stopAnimation();
+    clearTimeout(advanceTimer);
+  });
   document.addEventListener('pointerup', scheduleAdvance);
   document.addEventListener('pointercancel', scheduleAdvance);
-  track.addEventListener('wheel', scheduleAdvance, { passive: true });
+  track.addEventListener('wheel', (event) => {
+    if (event.deltaX) stopAnimation();
+    scheduleAdvance();
+  }, { passive: true });
   previous.addEventListener('click', () => moveSlide(-1));
   next.addEventListener('click', () => moveSlide(1));
   track.addEventListener('scroll', () => {
+    if (animationFrame !== null) return;
     clearTimeout(scrollTimer);
     scrollTimer = setTimeout(syncToScroll, 160);
   }, { passive: true });

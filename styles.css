@@ -165,31 +165,24 @@ h1 {
   font-size: clamp(3rem, min(6.5vw, 9.5svh), 5.25rem);
   line-height: 1;
 }
-.collection__intro p {
-  margin-top: .45rem;
-  color: var(--muted);
-  font-size: .9rem;
-  line-height: 1.5;
-}
 .carousel__track {
+  --photo-width: clamp(10.5rem, calc((100svh - 19rem) * .75), 32rem);
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: 100%;
+  width: min(100%, calc(var(--photo-width) + 1rem));
+  margin-inline: auto;
   overflow-x: auto;
   overscroll-behavior-inline: contain;
-  scroll-behavior: smooth;
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
 }
+.carousel__track.is-moving { scroll-snap-type: none; }
 .carousel__track::-webkit-scrollbar { display: none; }
 .carousel .photo {
   padding-inline: .5rem;
   scroll-snap-align: start;
   text-align: center;
-}
-.carousel .photo__link {
-  width: min(100%, clamp(10.5rem, calc((100svh - 19rem) * .75), 32rem));
-  margin-inline: auto;
 }
 .carousel__controls:not([hidden]) {
   display: flex;
@@ -226,11 +219,40 @@ h1 {
   text-align: center;
 }
 .site-footer {
-  min-height: 6rem;
+  flex-wrap: wrap;
+  gap: .75rem 1rem;
   margin-top: clamp(2rem, 4vw, 4rem);
+  padding-block: 1.65rem 1rem;
   border-top: 1px solid var(--rule);
 }
 .collection + .site-footer { margin-top: 0; }
+.footer-details {
+  display: flex;
+  flex: 0 0 100%;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1.2rem 2rem;
+  font-size: .825rem;
+  line-height: 1.65;
+}
+.footer-details .eyebrow {
+  margin: 0 0 .35rem;
+  font-size: .67rem;
+}
+.gear-list {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.gear-list li + li::before {
+  content: '·';
+  margin-inline: .8rem;
+  color: var(--accent);
+}
+.gear-list span { display: inline-block; }
+.footer-contact { text-align: right; }
+.footer-contact a:hover { color: var(--accent); }
 
 .viewer {
   --viewer-gutter: clamp(.85rem, 3vw, 2rem);
@@ -280,7 +302,14 @@ h1 {
   clip-path: inset(50%);
 }
 
+@media (max-width: 70rem) {
+  .gear-list { display: block; }
+  .gear-list li + li::before { content: none; }
+}
+
 @media (max-width: 740px) {
+  .footer-details { flex-direction: column; }
+  .footer-contact { text-align: left; }
   .hero h1 { font-size: clamp(3.5rem, 13vw, 6.5rem); }
   .hero h1 span { display: block; }
 }
@@ -290,6 +319,6 @@ h1 {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html, .carousel__track { scroll-behavior: auto; }
+  html { scroll-behavior: auto; }
   .photo__open { transition: none; }
 }
