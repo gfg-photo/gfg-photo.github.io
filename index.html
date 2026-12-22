@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Greetings from Giulia, a photography portfolio of streets, shorelines, and the details in between.">
+  <meta name="theme-color" content="#fcdea2">
+  <title>Greetings from Giulia · Photography</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./gallery.js" defer></script>
+</head>
+<body class="home" id="top">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header shell">
+    <a class="wordmark" href="./index.html" aria-current="page">Greetings from Giulia</a>
+    <nav aria-label="Main">
+      <a class="text-link" href="./gallery.html">Gallery <span aria-hidden="true">→</span></a>
+    </nav>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <section class="hero shell" aria-labelledby="page-title">
+      <p class="eyebrow">A photographic journal</p>
+      <h1 id="page-title">Greetings <span>from <em>Giulia</em></span></h1>
+      <p class="hero__description">Streets, shorelines, and the details in between.</p>
+      <a class="hero__link" href="#featured-photo">View the photograph <span aria-hidden="true">↓</span></a>
+    </section>
+
+    <figure class="featured photo" id="featured-photo">
+      <a class="photo__link" href="./PHOTO-2026-12-14-15-42-48.jpg" data-photo aria-label="Enlarge The yellow car">
+        <img src="./PHOTO-2026-12-14-15-42-48.jpg" width="1200" height="1600" fetchpriority="high"
+          alt="A yellow vintage car on a cobbled street lined with colorful houses under a golden sky.">
+        <span class="photo__open" aria-hidden="true">↗</span>
+      </a>
+    </figure>
+  </main>
+
+  <footer class="site-footer shell">
+    <a class="text-link" href="./gallery.html">Visit the gallery <span aria-hidden="true">→</span></a>
+    <a class="text-link" href="#top">Back to top <span aria-hidden="true">↑</span></a>
+  </footer>
+
+  <dialog class="viewer" aria-label="Photograph viewer">
+    <div class="viewer__content">
+      <button class="viewer__close" type="button" aria-label="Close viewer" autofocus>×</button>
+      <img class="viewer__photo" src="./PHOTO-2026-12-14-15-42-48.jpg" alt="">
+    </div>
+  </dialog>
+</body>
+</html>
