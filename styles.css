@@ -97,19 +97,12 @@ h1 {
   line-height: .9;
 }
 .hero h1 span { white-space: nowrap; }
-.hero__description {
-  max-width: 26rem;
-  margin-top: clamp(1.5rem, 3.2vw, 2.75rem);
-  color: var(--muted);
-  font-size: clamp(1rem, 1.4vw, 1.17rem);
-  line-height: 1.6;
-}
 .hero__link {
   display: inline-flex;
   align-items: center;
   gap: 1.1rem;
   min-height: 2.75rem;
-  margin-top: 1.15rem;
+  margin-top: clamp(1.5rem, 3.2vw, 2.75rem);
   padding: .55rem 0;
   border-bottom: 1px solid currentColor;
   color: var(--accent);
@@ -240,15 +233,9 @@ h1 {
   font-size: .67rem;
 }
 .gear-list {
-  display: flex;
   margin: 0;
   padding: 0;
   list-style: none;
-}
-.gear-list li + li::before {
-  content: '·';
-  margin-inline: .8rem;
-  color: var(--accent);
 }
 .gear-list span { display: inline-block; }
 .footer-contact { text-align: right; }
@@ -300,11 +287,6 @@ h1 {
   height: 1px;
   overflow: hidden;
   clip-path: inset(50%);
-}
-
-@media (max-width: 70rem) {
-  .gear-list { display: block; }
-  .gear-list li + li::before { content: none; }
 }
 
 @media (max-width: 740px) {
