@@ -79,8 +79,8 @@ figure, h1, p { margin: 0; }
   padding-block: clamp(3.25rem, 9vw, 7rem);
   text-align: center;
 }
+.hero .eyebrow { margin-top: clamp(1.05rem, 3vw, 2.5rem); }
 .eyebrow {
-  margin-bottom: clamp(1.05rem, 3vw, 2.5rem);
   color: var(--accent);
   font-size: .73rem;
   font-weight: 650;
@@ -97,20 +97,6 @@ h1 {
   line-height: .9;
 }
 .hero h1 span { white-space: nowrap; }
-.hero__link {
-  display: inline-flex;
-  align-items: center;
-  gap: 1.1rem;
-  min-height: 2.75rem;
-  margin-top: clamp(1.5rem, 3.2vw, 2.75rem);
-  padding: .55rem 0;
-  border-bottom: 1px solid currentColor;
-  color: var(--accent);
-  font-size: .86rem;
-  font-weight: 650;
-  text-decoration: none;
-}
-.hero__link:hover { color: var(--ink); }
 
 .photo { min-width: 0; }
 .photo__link {
