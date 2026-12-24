@@ -4,6 +4,14 @@ const viewer = document.querySelector('.viewer');
 if (carousel) {
   const track = carousel.querySelector('.carousel__track');
   const slides = [...track.querySelectorAll('figure')];
+
+  // Keep the car first and share one shuffled order with the enlarged viewer.
+  for (let i = slides.length - 1; i > 1; i--) {
+    const j = 1 + Math.floor(Math.random() * i);
+    [slides[i], slides[j]] = [slides[j], slides[i]];
+  }
+  track.append(...slides.slice(1));
+
   const controls = carousel.querySelector('.carousel__controls');
   const [previous, next] = controls.querySelectorAll('[data-slide-step]');
   const position = controls.querySelector('.carousel__position');
